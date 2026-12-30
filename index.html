@@ -19,7 +19,6 @@
 :root { color-scheme: light dark; --paper: #fff; --ink: #12141f; --soft: #5a5f75; --line: #e3e5ec; --blue: #2450e6; --night: #0b0d15; --live: #ff453a; }
 @media (prefers-color-scheme: dark) { :root { --paper: #101218; --ink: #f0f2f8; --soft: #a6abbf; --line: #2a2d3a; --blue: #93acff; } }
 * { box-sizing: border-box; min-width: 0; }
-html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.7 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; word-break: keep-all; overflow-wrap: anywhere; overflow-x: clip; -webkit-font-smoothing: antialiased; }
 img, video { display: block; max-width: 100%; height: auto; }
 a { color: var(--blue); }
@@ -153,7 +152,7 @@ footer nav a { padding: 6px 0; }
 @media (max-width: 440px) { .film-link { display: none; } }
 @media (max-width: 360px) { .name { font-size: 0; } }
 @media (hover: none) { .keys { display: none; } }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .stage video.come { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .stage video.come { transition: none; } }
 </style>
 </head>
 <body>
@@ -284,7 +283,7 @@ footer nav a { padding: 6px 0; }
 
 <section class="band last" id="download">
   <div class="in">
-    <img src="img/icon-180.png" alt="" width="180" height="180" loading="lazy">
+    <img src="img/icon-180.png" alt="" width="180" height="180">
     <h2>AirWorship 다운로드</h2>
     <p>출시를 준비하고 있습니다. App Store에 나오면 여기에서 바로 받으실 수 있습니다.</p>
     <div class="gets">
@@ -348,8 +347,6 @@ footer nav a { padding: 6px 0; }
     if (e.key === "ArrowRight") go(number + 1);
     if (e.key === "ArrowLeft") go(number - 1);
   });
-  // '다운로드'는 맨 아래에 있어, 미끄러져 내려가지 않고 바로 간다.
-  document.querySelector(".down").addEventListener("click", () => document.getElementById("download").scrollIntoView({ behavior: "instant" }));
   // 첫 화면이 지나가면 배경을 쉬게 한다.
   new IntersectionObserver(([e]) => {
     isSeen = e.isIntersecting;
