@@ -349,11 +349,7 @@ footer nav a { padding: 6px 0; }
     if (e.key === "ArrowLeft") go(number - 1);
   });
   // '다운로드'는 맨 아래에 있어, 미끄러져 내려가지 않고 바로 간다.
-  document.querySelector(".down").addEventListener("click", () => {
-    const page = document.documentElement;
-    page.style.scrollBehavior = "auto";
-    setTimeout(() => page.style.scrollBehavior = "", 300);
-  });
+  document.querySelector(".down").addEventListener("click", () => document.getElementById("download").scrollIntoView({ behavior: "instant" }));
   // 첫 화면이 지나가면 배경을 쉬게 한다.
   new IntersectionObserver(([e]) => {
     isSeen = e.isIntersecting;
