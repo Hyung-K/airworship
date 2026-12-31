@@ -13,6 +13,7 @@
 <meta property="og:image" content="https://hyung-k.github.io/airworship/img/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<link rel="canonical" href="https://hyung-k.github.io/airworship/">
 <link rel="icon" href="img/icon-64.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <style>
@@ -114,6 +115,19 @@ figcaption b { color: var(--ink); }
 .ask details p { max-width: 42em; padding-bottom: 24px; color: var(--soft); }
 .ask .more { margin-top: 28px; }
 
+.give { padding-top: 0; }
+.ten { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 40px; }
+.ten img { width: 100%; border-radius: 10px; }
+.ten:hover img { opacity: .86; }
+.button { display: inline-block; margin-top: 28px; padding: 12px 26px; border-radius: 26px; background: var(--blue); color: var(--paper); font-weight: 700; text-decoration: none; }
+.button:hover { filter: brightness(1.12); }
+.give h3 { margin: 64px 0 14px; font-size: 24px; letter-spacing: -.02em; }
+.posts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; margin: 0; padding: 0; list-style: none; }
+.posts li { border-top: 1px solid var(--line); }
+.posts a { display: block; padding: 18px 0 22px; color: var(--ink); font-size: 19px; font-weight: 600; text-decoration: none; }
+.posts a:hover { color: var(--blue); }
+.posts span { display: block; color: var(--soft); font-size: 17px; font-weight: 400; text-wrap: pretty; }
+
 .last { background: linear-gradient(rgb(0 0 0 / .2), rgb(0 0 0 / .2)), url(img/sunset.jpg) center / cover, #451a34; color: #fff; text-align: center; }
 .last img { width: 104px; height: 104px; margin: 0 auto 24px; }
 .last p { margin-top: 12px; font-size: 19px; text-shadow: 0 1px 14px rgb(0 0 0 / .5); }
@@ -140,6 +154,7 @@ footer nav a { padding: 6px 0; }
   .beside, .hand .in { grid-template-columns: minmax(0, 1fr); }
   .hand .text { padding-bottom: 0; }
   .stage { min-height: min(100svh, 860px); }
+  .posts { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
   .four { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
@@ -147,9 +162,10 @@ footer nav a { padding: 6px 0; }
   .light dl { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .lead { font-size: 18px; }
   .top { gap: 18px; font-size: 15px; }
+  .ten { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 }
-/* 휴대폰에서는 소개 영상이 바로 아래에 있으므로 메뉴에서 뺀다. 아주 좁으면 이름 대신 아이콘만 둔다. */
-@media (max-width: 440px) { .film-link { display: none; } }
+/* 휴대폰에서는 바로 아래에 있는 소개 영상과 맨 아래에 있는 도움말을 메뉴에서 뺀다. 아주 좁으면 이름 대신 아이콘만 둔다. */
+@media (max-width: 520px) { .film-link, .help-link { display: none; } }
 @media (max-width: 360px) { .name { font-size: 0; } }
 @media (hover: none) { .keys { display: none; } }
 @media (prefers-reduced-motion: reduce) { .stage video.come { transition: none; } }
@@ -163,7 +179,8 @@ footer nav a { padding: 6px 0; }
   <header class="top">
     <span class="name"><img src="img/icon-64.png" alt="">AirWorship</span>
     <a class="film-link" href="#film">소개 영상</a>
-    <a href="support.html">도움말</a>
+    <a href="free.html">무료 배경</a>
+    <a class="help-link" href="support.html">도움말</a>
     <a class="down" href="#download">다운로드</a>
   </header>
   <div class="words" aria-live="polite"><h1 id="words">맥에서 가볍게 쓰는<br>예배 화면</h1></div>
@@ -268,6 +285,28 @@ footer nav a { padding: 6px 0; }
   </div>
 </section>
 
+<section class="band give">
+  <div class="in">
+    <h2>배경 영상 10편은 그냥 가져가세요</h2>
+    <p class="lead">앱이 없어도 파워포인트에서 쓸 수 있는 영상입니다. 예배와 온라인 방송에 값 없이 쓰셔도 됩니다.</p>
+    <a class="ten" href="free.html" aria-label="무료 배경 영상 10편 보기">
+      <img src="img/dawn.jpg" alt="" width="1280" height="720" loading="lazy"><img src="img/rays.jpg" alt="" width="1280" height="720" loading="lazy">
+      <img src="img/aurora.jpg" alt="" width="1280" height="720" loading="lazy"><img src="img/sunset.jpg" alt="" width="1280" height="720" loading="lazy">
+      <img src="img/star.jpg" alt="" width="1280" height="720" loading="lazy"><img src="img/forest.jpg" alt="" width="1280" height="720" loading="lazy">
+      <img src="img/mountain.jpg" alt="" width="1280" height="720" loading="lazy"><img src="img/candle.jpg" alt="" width="1280" height="720" loading="lazy">
+      <img src="img/lent.jpg" alt="" width="1280" height="720" loading="lazy"><img src="img/easter.jpg" alt="" width="1280" height="720" loading="lazy">
+    </a>
+    <a class="button" href="free.html">무료 배경 받으러 가기</a>
+    <h3>예배 화면이 처음이라면</h3>
+    <ul class="posts">
+      <li><a href="lyrics.html">맥에서 찬양 가사 띄우기<span>프로젝터 연결부터 첫 장까지 차례대로 적었습니다.</span></a></li>
+      <li><a href="ppt.html">가사 PPT를 움직이는 배경 위에 띄우기<span>파워포인트로도 됩니다. 배경이 끊기지 않게 하는 방법까지 적었습니다.</span></a></li>
+      <li><a href="songs.html">쓰던 찬양 가사를 맥으로 옮기기<span>텍스트와 송북, PPT에 쌓인 가사를 한꺼번에 옮깁니다.</span></a></li>
+      <li><a href="stream.html">유튜브 예배에 자막띠 넣기<span>예배실에는 큰 가사를, 유튜브에는 자막띠를 맥 한 대로 내보냅니다.</span></a></li>
+    </ul>
+  </div>
+</section>
+
 <section class="band ask">
   <div class="in">
     <h2 style="margin-bottom: 28px">자주 묻는 말</h2>
@@ -276,7 +315,7 @@ footer nav a { padding: 6px 0; }
     <details><summary>찬양 가사와 성경 본문이 들어 있나요?</summary><p>저작권이 있어 넣지 않았습니다. 가지고 계신 가사와 성경 텍스트 파일을 넣으면, 다음부터는 제목이나 초성, 책과 장절로 찾아 씁니다. 성경 앱에서 복사한 본문을 붙여 넣어도 됩니다.</p></details>
     <details><summary>쓰던 프로그램의 찬양을 옮길 수 있나요?</summary><p>가사 텍스트 파일과 송북 파일(.json, .vpc)은 한꺼번에 가져옵니다. PPT는 창 안으로 끌어다 놓으면 글자를 읽어 가사로 바꿉니다.</p></details>
     <details><summary>넣은 자료는 어디에 저장되나요?</summary><p>쓰시는 맥 안에만 저장됩니다. 계정도 로그인도 광고도 없고, 만든 사람도 그 자료를 볼 수 없습니다.</p></details>
-    <details><summary>윈도우에서도 되나요?</summary><p>지금은 맥에서만 됩니다.</p></details>
+    <details><summary>윈도우에서도 되나요?</summary><p>지금은 맥에서만 됩니다. 윈도우 버전도 준비하고 있습니다. 나오면 이 홈페이지에서 받으실 수 있습니다.</p></details>
     <p class="more"><a href="support.html">쓰는 방법과 단축키는 도움말에 있습니다</a></p>
   </div>
 </section>
@@ -297,6 +336,11 @@ footer nav a { padding: 6px 0; }
         <p>손안에서 장을 넘기는 리모컨입니다.<br>iOS 17 이상</p>
         <span class="get">출시 준비 중</span>
       </div>
+      <div>
+        <h3>Windows</h3>
+        <p>윈도우 버전도 준비하고 있습니다.<br>나오면 여기에 알려 드리겠습니다.</p>
+        <span class="get">준비 중</span>
+      </div>
     </div>
   </div>
 </section>
@@ -304,7 +348,7 @@ footer nav a { padding: 6px 0; }
 
 <footer>
   <div class="in">
-    <nav><a href="support.html">도움말</a><a href="privacy.html">개인정보 처리방침</a></nav>
+    <nav><a href="free.html">무료 배경</a><a href="support.html">도움말</a><a href="privacy.html">개인정보 처리방침</a></nav>
     © 2026 AirWorship
   </div>
 </footer>
