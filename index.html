@@ -66,7 +66,9 @@ figcaption b { color: var(--ink); }
 .backs [aria-pressed="true"] img { box-shadow: 0 0 0 3px #0a84ff; }
 
 /* 스크롤에 맞춰 움직이는 세 자리. 아래의 스크립트가 .moves를 붙이고 자리를 셈해 넣는 동안에만 화면에 붙잡아 둔다.
-   스크립트가 없거나, '동작 줄이기'를 켰거나, 화면이 너무 낮으면 움직이지 않는 모습 그대로 보인다. */
+   스크립트가 없거나, '동작 줄이기'를 켰거나, 화면이 너무 낮으면 움직이지 않는 모습 그대로 보인다.
+   움직이는 것은 저마다 한 장으로 미리 그려 두고(will-change) 위치와 크기와 투명도만 바꾼다. 움직이는 동안 이 표시를 떼거나
+   붙이고 모서리를 바꾸면, 그때마다 큰 그림을 다시 그리느라 버벅인다. */
 .moves > .hold { position: sticky; top: 0; height: 100lvh; overflow: hidden; }
 /* 이 바탕색을 아이폰 사파리의 위아래 막대가 따라 쓴다. 그 안을 가득 채우는 것에 어두운 바탕색이 있으면 그쪽을 따라 쓰고
    흰 글로 넘어간 뒤에도 검게 남으므로, 어두운 바탕은 그림으로 깐다. 갈라지는 자리는 빈 위아래가 앞뒤의 글과 겹치므로 넣지 않는다. */
@@ -82,19 +84,24 @@ figcaption b { color: var(--ink); }
 
 .enter.moves { height: calc(100lvh + 130svh); }
 .moves .stage { position: absolute; inset: 0 0 auto; min-height: 100svh; z-index: 1; background: none; overflow: visible; }
-.moves .screen { inset: 50lvh auto auto 50%; width: max(100%, 177.78lvh); aspect-ratio: 16 / 9; translate: -50% -50%; transform: var(--screen); --r: calc(2.3% * var(--round, 0)); border-radius: var(--r) var(--r) 0 0 / calc(1.78 * var(--r)) calc(1.78 * var(--r)) 0 0; }
-.moves .words { transform: var(--words); }
-.moves .app { transform: var(--app); transform-origin: 0 0; }
-.moving .screen, .moving .words, .moving .app { will-change: transform; }
-.moves .top, .moves .desk { opacity: var(--desk, 1); }
+.moves .screen { inset: 50lvh auto auto 50%; width: max(100%, 177.78lvh); aspect-ratio: 16 / 9; translate: -50% -50%; overflow: visible; }
+.moves .screen, .moves .app, .moves #words { will-change: transform; }
+.moves .app { transform-origin: 0 0; }
+.moves .top, .moves .desk { will-change: opacity; }
+/* 창 속에 다 들어가면 작아진 가사를 그 크기로 또렷하게 다시 그리고, 나가는 화면의 위쪽 모서리에 둥근 조각을 얹는다.
+   영상을 둥글게 깎으면 움직이는 동안 장면마다 다시 깎아야 한다. */
+.ready #words { will-change: auto; }
+.moves .screen::before, .moves .screen::after { content: ""; position: absolute; z-index: 2; top: 0; left: 0; width: 2.3%; aspect-ratio: 1; opacity: 0; background: radial-gradient(farthest-side at 100% 100%, transparent 96%, #232222); }
+.moves .screen::after { left: auto; right: 0; background: radial-gradient(farthest-side at 0 100%, transparent 96%, #232222); }
+.ready .screen::before, .ready .screen::after { opacity: 1; }
 /* 휴대폰의 주소 줄이 접히며 드러나는 만큼 아래를 메운다. */
 .moves .desk::after { content: ""; position: absolute; inset: 100% 0 auto; height: calc(100lvh - 100svh); background: inherit; }
 .moves .gone { pointer-events: none; }
-.moves .say { opacity: var(--say); transform: translateY(calc(24px * (1 - var(--say)))); }
+.moves .say { will-change: transform, opacity; }
 .moves .inside { position: absolute; inset: 0; width: min(1160px, 90vw, (100svh - 218px) * 1.643); max-width: none; gap: clamp(18px, 3.4vh, 32px); justify-content: center; padding: 0; }
 /* 앱 창의 장 여섯과 단추 둘은 첫 화면의 것과 이어져 있다. 자리와 굵기와 빛깔은 앱 창의 그림에서 잰 것이다. */
 .moves .app button { position: absolute; display: block; pointer-events: none; }
-.moves .app.ready button { pointer-events: auto; }
+.ready .app button { pointer-events: auto; }
 .cell { width: 16.848%; height: 18.423%; border-radius: .58cqw; overflow: hidden; outline: .1cqw solid #232222; background: #393838; color: #a4a4a4; font-size: .72cqw; line-height: 1.62cqw; font-weight: 700; }
 .cell span { position: absolute; inset: 0 0 1.62cqw; display: grid; place-items: center; background: linear-gradient(rgb(0 0 0 / .1), rgb(0 0 0 / .1)), var(--back) center / cover; color: #fff; font-size: .807cqw; line-height: 1.42; text-shadow: 0 .04cqw .2cqw rgb(0 0 0 / .8); }
 .cell b { position: absolute; left: .58cqw; bottom: 0; }
@@ -114,8 +121,8 @@ figcaption b { color: var(--ink); }
 /* 2. 가사는 가운데에 두고 배경만 바뀐다. */
 .moods { display: none; }
 .moods.moves { display: block; height: calc(100lvh + 280svh); margin: 48px calc(-1 * max(5vw, 20px)) 0; }
-.view { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(var(--night), var(--night)); color: #fff; transform: scale(var(--card, 1)); transform-origin: 50% 0; border-radius: var(--edge, 0); will-change: transform; }
-.view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: var(--on, 1); transform: scale(var(--near, 1)); will-change: transform, opacity; }
+.view { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(var(--night), var(--night)); color: #fff; transform-origin: 50% 0; border-radius: 16px 16px 0 0; will-change: transform; }
+.view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform, opacity; }
 .view::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(rgb(0 0 0 / .16) 60%, rgb(0 0 0 / .5)); }
 .sung { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; text-align: center; white-space: nowrap; font-size: clamp(33px, 6.1vw, 92px); line-height: 1.38; font-weight: 800; letter-spacing: -.022em; text-shadow: 0 2px 5px rgb(0 0 0 / .45), 0 4px 36px rgb(0 0 0 / .6); }
 .days { position: absolute; inset: auto 0 calc(100lvh - 100svh + max(5.5vh, 34px)); z-index: 2; display: flex; justify-content: center; gap: clamp(14px, 3vw, 44px); margin: 0; padding: 0 16px; list-style: none; font-size: clamp(16px, 1.7vw, 24px); font-weight: 650; text-shadow: 0 1px 12px rgb(0 0 0 / .6); }
@@ -126,10 +133,10 @@ figcaption b { color: var(--ink); }
 .split.moves { height: calc(100lvh + 120svh); margin: calc(48px - var(--up, 0px)) calc(-1 * max(5vw, 20px)) calc(-1 * var(--down, 0px)); }
 .split.moves > .hold { display: grid; align-items: center; padding: 0 max(5vw, 20px); }
 .split.moves .four { width: min(1160px, 100%, (100svh - 166px) * 2.13); margin: 0 auto; }
-.split.moves img { position: relative; transform: var(--to); will-change: transform; }
+.split.moves img { position: relative; will-change: transform; }
 .split.moves figure:first-child { z-index: 1; }
 .split.moves figure:last-child { z-index: -1; }
-.split.moves figcaption { opacity: var(--told); }
+.split.moves figcaption { will-change: opacity; }
 
 .film video { width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; background: #e9ecf6; margin-top: 40px; box-shadow: 0 24px 60px rgb(10 14 40 / .18); }
 /* 창의 그림은 앱 창과 똑같이 둥글게 깎는다. */
@@ -531,99 +538,85 @@ footer nav a { padding: 6px 0; }
 
   // ---- 스크롤에 맞춰 움직이는 세 자리 ----
   // 자리마다 세로로 긴 칸(.moves)을 두고 그 안의 화면(.hold)을 붙잡아 둔 채, 칸을 지나온 만큼(0…1)으로 그림을 옮긴다.
-  // 바꾸는 것은 위치와 크기와 투명도뿐이어서 화면을 다시 셈하지 않는다.
+  // 자리는 화면에 맞으면 움직일 것들을 [무엇을, 어디부터, 어디까지, 그 사이(0…1)의 모습, 걸음]으로 내놓는다. 움직이는 일은 맨 아래에서 맡는다.
+  // 걸음은 처음과 끝 사이를 그대로 잇거나(적지 않음), 부드럽게 떠나고 멈추거나(soft), 모습을 몇 번 셈해 두고 잇는(숫자) 것이다.
   const part = (x, from, to) => Math.max(0, Math.min(1, (x - from) / (to - from)));
   const soft = x => x * x * (3 - 2 * x);
-  const put = (at, name, value) => at.style.setProperty("--" + name, value);
-  const move = (x, y, k = 1) => `translate(${x}px, ${y}px) scale(${k})`;
+  const move = (x, y, k = 1) => ({ transform: `translate(${x}px, ${y}px) scale(${k})` });
   let high = 0;
 
   // 1. 첫 화면이 앱 창 속의 작은 화면으로 들어간다.
-  const entering = (() => {
-    const screen = document.getElementById("screen"), box = words.parentElement;
-    let x, y, cx, cy, fx, fy, mx, tx, ty, most, type;
-    return {
-      at: enter,
-      fits(low) {
-        if (low < 520 || stage.offsetHeight > low + 1) return false;
-        // 창이 놓일 자리와, 창의 그림에서 잰 '나가는 화면'의 가운데
-        put(enter, "app", "none");
-        const seat = app.getBoundingClientRect(), hold = app.closest(".hold").getBoundingClientRect();
-        x = seat.left - hold.left; y = seat.top - hold.top;
-        cx = x + seat.width * .86145; cy = y + seat.height * .1929;
-        // 나가는 화면이 첫 화면을 가득 채우려면 창을 몇 배(most)로 키워야 하는지, 그때 움직이지 않는 점(fx, fy)은 어디인지
-        most = screen.offsetWidth / (seat.width * .2536);
-        mx = hold.width / 2;
-        fx = (mx - cx * most) / (1 - most); fy = (high / 2 - cy * most) / (1 - most);
-        // 가사의 처음 자리와, 앱에서 화면 너비에 견준 글자 크기(1920에 92)
-        tx = box.offsetLeft + box.offsetWidth / 2; ty = box.offsetTop + box.offsetHeight / 2;
-        type = screen.offsetWidth * 92 / 1920 / parseFloat(getComputedStyle(words).fontSize);
-        return true;
-      },
-      draw(p) {
-        const e = soft(part(p, .03, .8)), s = most ** (1 - e), k = s / most;
-        const px = fx + (cx - fx) * s, py = fy + (cy - fy) * s;
-        put(enter, "app", move((fx - x) * (1 - s), (fy - y) * (1 - s), s));
-        put(enter, "screen", move(px - mx, py - high / 2, k));
-        put(enter, "round", Math.min(1, e * 12));
-        put(enter, "words", move(px - tx + (tx - mx) * k * (1 - e), py - ty + (ty - high / 2) * k * (1 - e), k * type ** e));
-        put(enter, "desk", 1 - part(p, 0, .1));
-        put(enter, "say", part(p, .64, .86));
-        enter.classList.toggle("moving", e > 0 && e < 1);
-        stage.classList.toggle("gone", p > .1);
-        app.classList.toggle("ready", e === 1);
-      },
-    };
-  })();
+  const entering = {
+    at: enter,
+    fits(low) {
+      if (low < 520 || stage.offsetHeight > low + 1) return;
+      const screen = document.getElementById("screen"), box = words.parentElement;
+      // 창이 놓일 자리와, 창의 그림에서 잰 '나가는 화면'의 가운데
+      const seat = app.getBoundingClientRect(), hold = app.closest(".hold").getBoundingClientRect();
+      const x = seat.left - hold.left, y = seat.top - hold.top, cx = x + seat.width * .86145, cy = y + seat.height * .1929;
+      // 나가는 화면이 첫 화면을 가득 채우려면 창을 몇 배(most)로 키워야 하는지, 그때 움직이지 않는 점(fx, fy)은 어디인지
+      const most = screen.offsetWidth / (seat.width * .2536), mx = hold.width / 2, my = high / 2;
+      const fx = (mx - cx * most) / (1 - most), fy = (my - cy * most) / (1 - most);
+      // 가사의 처음 자리와, 앱에서 화면 너비에 견준 글자 크기(1920에 92)
+      const tx = box.offsetLeft + box.offsetWidth / 2, ty = box.offsetTop + box.offsetHeight / 2;
+      const type = screen.offsetWidth * 92 / 1920 / parseFloat(getComputedStyle(words).fontSize);
+      // 창의 크기 s, 나가는 화면의 크기 k와 가운데(px, py). 셋이 같은 셈으로 움직여 서로 어긋나지 않는다.
+      const going = look => [.03, .8, t => {
+        const e = soft(t), s = most ** (1 - e), k = s / most;
+        return look(e, s, k, fx + (cx - fx) * s, fy + (cy - fy) * s);
+      }, 24];
+      return [
+        [app, ...going((e, s) => move((fx - x) * (1 - s), (fy - y) * (1 - s), s))],
+        [screen, ...going((e, s, k, px, py) => move(px - mx, py - my, k))],
+        [words, ...going((e, s, k, px, py) => move(px - tx + (tx - mx) * k * (1 - e), py - ty + (ty - my) * k * (1 - e), k * type ** e))],
+        ...[...stage.querySelectorAll(".top, .desk")].map(i => [i, 0, .1, t => ({ opacity: 1 - t })]),
+        [document.getElementById("say"), .64, .86, t => ({ ...move(0, 24 * (1 - t)), opacity: t })],
+      ];
+    },
+    turn(p) {
+      stage.classList.toggle("gone", p > .1);
+      enter.classList.toggle("ready", p >= .8);
+    },
+  };
 
   // 2. 가사는 가운데에 두고 배경만 바뀐다. 카드가 화면을 가득 채우며 올라와 멈추면, 배경이 차례로 떠오른다.
-  const changing = (() => {
-    const view = moods.querySelector(".view"), films = [...view.querySelectorAll("img")], days = [...view.querySelectorAll("li")];
-    let small;
-    return {
-      at: moods,
-      fits() {
-        const wide = moods.clientWidth;
-        small = Math.min(1160, wide - 2 * Math.max(.05 * innerWidth, 20)) / wide;
-        return true;
-      },
-      draw(p, top) {
-        const g = soft(part(top, high * .9, 0)), card = small + (1 - small) * g, x = p * (films.length - 1);
-        put(view, "card", card);
-        put(view, "edge", `${16 * (1 - g) / card}px`);
-        films.forEach((film, n) => {
-          if (n) put(film, "on", part(x, n - .68, n - .32));
-          put(film, "near", 1.08 - .08 * part(x, n - .68, n + .68));
-          days[n].classList.toggle("now", n === Math.round(x));
-        });
-      },
-    };
-  })();
+  const view = moods.querySelector(".view"), days = [...view.querySelectorAll("li")], last = days.length - 1;
+  const changing = {
+    at: moods,
+    fits() {
+      const wide = moods.clientWidth, long = moods.offsetHeight - high;
+      // 다 커졌을 때는 둥근 모서리가 화면 밖으로 나가도록 조금 더 키운다.
+      const small = Math.min(1160, wide - 2 * Math.max(.05 * innerWidth, 20)) / wide, full = 1 + 10 / Math.min(wide, high);
+      return [
+        [view, -.9 * high / long, 0, t => move(0, -5 * t, small + (full - small) * t), soft],
+        ...[...view.querySelectorAll("img")].flatMap((film, n) => [
+          [film, (n - .68) / last, (n + .68) / last, t => ({ transform: `scale(${1.08 - .08 * t})` })],
+          ...(n ? [[film, (n - .68) / last, (n - .32) / last, t => ({ opacity: t })]] : []),
+        ]),
+      ];
+    },
+    turn(p) { days.forEach((day, n) => day.classList.toggle("now", n === Math.round(p * last))); },
+  };
 
   // 3. 한 장이 네 화면으로 갈라진다. 본당 화면이 가운데에 멈추면, 그 뒤에 숨어 있던 셋이 저마다 제자리로 간다.
-  const splitting = (() => {
-    const four = split.querySelector(".four"), [hall, ...rest] = four.querySelectorAll("img");
-    let ways;
-    return {
-      at: split,
-      fits(low) {
-        if (four.offsetHeight > low - 16) return false;
-        // 저마다 화면의 한가운데에서 얼마나 떨어진 곳이 제자리인지, 처음에 얼마나 줄여야 본당 화면 뒤에 숨는지
-        ways = [hall, ...rest].map(i => [i, high / 2 - i.parentElement.offsetTop - i.offsetHeight / 2, i === hall ? 1 : Math.min(.9, .9 * hall.offsetHeight / i.offsetHeight)]);
-        // 본당 화면이 글 바로 아래에 오고 그다음 글이 바짝 따라오게, 붙잡아 둔 화면의 빈 위아래를 앞뒤의 글과 겹친다.
-        put(split, "up", `${(high - hall.offsetHeight) / 2}px`);
-        put(split, "down", `${high - four.offsetTop - four.offsetHeight}px`);
-        return true;
-      },
-      draw(p) {
-        ways.forEach(([i, y, k], n) => {
-          const t = soft(n ? part(p, .02 + .05 * n, .58 + .05 * n) : part(p, .05, .6));
-          put(i, "to", move(0, y * (1 - t), k + (1 - k) * t));
-        });
-        put(split, "told", part(p, .7, .86));
-      },
-    };
-  })();
+  const splitting = {
+    at: split,
+    fits(low) {
+      const four = split.querySelector(".four"), [hall, ...rest] = four.querySelectorAll("img");
+      if (four.offsetHeight > low - 16) return;
+      // 본당 화면이 글 바로 아래에 오고 그다음 글이 바짝 따라오게, 붙잡아 둔 화면의 빈 위아래를 앞뒤의 글과 겹친다.
+      split.style.setProperty("--up", `${(high - hall.offsetHeight) / 2}px`);
+      split.style.setProperty("--down", `${high - four.offsetTop - four.offsetHeight}px`);
+      return [
+        ...[hall, ...rest].map((i, n) => {
+          // 화면의 한가운데에서 얼마나 떨어진 곳이 제자리인지, 처음에 얼마나 줄여야 본당 화면 뒤에 숨는지
+          const y = high / 2 - i.parentElement.offsetTop - i.offsetHeight / 2, k = n ? Math.min(.9, .9 * hall.offsetHeight / i.offsetHeight) : 1;
+          return [i, n ? .02 + .05 * n : .05, n ? .58 + .05 * n : .6, t => move(0, y * (1 - t), k + (1 - k) * t), soft];
+        }),
+        ...[...four.querySelectorAll("figcaption")].map(i => [i, .7, .86, t => ({ opacity: t })]),
+      ];
+    },
+  };
 
   // svh나 cqw를 모르는 오래된 브라우저(사파리 15 등)에서는 움직이지 않는 모습으로 둔다.
   if (!isStill && CSS.supports("height", "100svh") && CSS.supports("width", "1cqw")) {
@@ -631,33 +624,70 @@ footer nav a { padding: 6px 0; }
     // 휴대폰에서 주소 줄이 보일 때의 높이(svh)를 재는 자. 주소 줄이 접혔다 펴져도 달라지지 않아, 그때마다 다시 재지 않는다.
     const ruler = document.body.appendChild(document.createElement("i"));
     ruler.style.cssText = "position: absolute; top: 0; left: 0; width: 100%; height: 100svh; visibility: hidden";
-    let waiting = false, last = "";
-    const draw = all => {
-      waiting = false;
-      for (const s of scenes) {
-        if (!s.at.classList.contains("moves")) continue;
-        const { top, height } = s.at.getBoundingClientRect();
-        if (all === true || (top < high && top + height > 0)) s.draw(part(-top, 0, height - high), top);
+    // 스크롤에 그대로 이어진 시간. 이것을 아는 브라우저는 페이지의 다른 일과 상관없이 스스로 매끄럽게 움직인다.
+    const line = window.ScrollTimeline && "rangeStart" in Animation.prototype && new ScrollTimeline({ source: document.documentElement });
+    // isOwn: 장면마다 손수 모습을 넣는가. seen: 지금 보이는 모습이 어느 스크롤 자리의 것인가.
+    let things = [], size = "", isOwn = !line, isWaiting = false, seen = scrollY, before = 0, rolled = 0, isNotch = false, notches = 0;
+    const sizes = () => `${ruler.offsetWidth} ${ruler.offsetHeight} ${document.body.offsetHeight}`;
+    const draw = now => {
+      const y = scrollY, gap = y - seen;
+      // 톱니가 있는 마우스 휠은 화면을 훌쩍훌쩍 넘긴다. 그런 휠이면 움직임을 넘겨받아, 넘어간 자리까지 0.2초쯤에 걸쳐 따라간다.
+      if (isNotch && Math.abs(gap) > 30) notches++;
+      isNotch = false;
+      isWaiting = isOwn && notches > 1 && Math.abs(gap) > .5 && Math.abs(gap) < 2 * high;
+      seen = isWaiting ? seen + gap * (1 - Math.exp(-Math.min(34, now - before) / 90)) : y;
+      before = now;
+      if (notches > 1 && !isOwn) {
+        isOwn = true;
+        for (const i of things) i.run.cancel();
       }
+      if (isOwn) for (const i of things) {
+        const t = part(seen, i.from, i.to);
+        if (t !== i.t) Object.assign(i.what.style, i.look(i.step === soft ? soft(t) : t));
+        i.t = t;
+      }
+      for (const s of scenes) if (s.turn && s.long) s.turn(part(seen, s.top, s.top + s.long));
+      if (isWaiting) requestAnimationFrame(draw);
     };
     const fit = () => {
-      const size = `${ruler.offsetWidth} ${ruler.offsetHeight}`;
-      if (size === last) return;
-      last = size;
+      if (size === sizes()) return;
+      for (const i of things) { i.run?.cancel(); i.what.style.transform = i.what.style.opacity = ""; }
       for (const s of scenes) {
         s.at.classList.add("moves");
         high = s.at.firstElementChild.clientHeight;
-        if (!s.fits(ruler.offsetHeight)) s.at.classList.remove("moves");
+        s.list = s.fits(ruler.offsetHeight);
+        s.at.classList.toggle("moves", !!s.list);
       }
-      draw(true);
+      // 자리를 모두 잡은 뒤에, 칸마다 몇 번째 점부터 몇 점 동안 지나가는지 잰다.
+      things = scenes.flatMap(s => {
+        s.top = s.at.getBoundingClientRect().top + scrollY;
+        s.long = s.list ? s.at.offsetHeight - high : 0;
+        return (s.list || []).map(([what, from, to, look, step]) => ({ what, look, step, from: s.top + from * s.long, to: s.top + to * s.long }));
+      });
+      if (!isOwn) for (const i of things) {
+        const many = i.step > 1 ? i.step : 1, looks = Array.from({ length: many + 1 }, (_, n) => i.look(n / many));
+        // 이 곡선은 위의 soft와 똑같다.
+        const easing = i.step === soft ? "cubic-bezier(.33333, 0, .66667, 1)" : "linear";
+        i.run = i.what.animate(looks, { timeline: line, rangeStart: `${i.from}px`, rangeEnd: `${i.to}px`, fill: "both", easing });
+      }
+      size = sizes();
+      // 큰 것을 키운 채로 처음 그리면 무거우므로, 맨 위에서는 제 크기로 한 번 그린 다음에 키운다. 그동안은 첫 화면에 가려 있다.
+      if (isOwn && !scrollY) requestAnimationFrame(() => requestAnimationFrame(draw)); else draw(before);
     };
     fit();
-    new ResizeObserver(fit).observe(ruler);
-    addEventListener("scroll", () => { if (!waiting) { waiting = true; requestAnimationFrame(draw); } }, { passive: true });
+    const watch = new ResizeObserver(fit);
+    watch.observe(ruler);
+    watch.observe(document.body);
+    addEventListener("scroll", () => { if (!isWaiting) { isWaiting = true; requestAnimationFrame(draw); } }, { passive: true });
+    // 트랙패드는 장면마다 조금씩 쉬지 않고 알려 온다. 뜸하게, 한 번에 많이 넘기는 것이 톱니 휠이다.
+    addEventListener("wheel", e => {
+      if (e.timeStamp - rolled > 35) isNotch = isNotch || Math.abs(e.deltaY) > 30; else if (notches < 2) notches = 0;
+      rolled = e.timeStamp;
+    }, { passive: true });
     // 자판으로 옮겨 다닐 때, 가려진 쪽에 닿으면 그것이 보이는 곳으로 간다.
     stage.addEventListener("focusin", () => { if (stage.classList.contains("gone")) scrollTo(0, 0); });
     app.addEventListener("focusin", () => {
-      if (enter.classList.contains("moves") && !app.classList.contains("ready")) scrollTo(0, (enter.offsetHeight - high) * .84);
+      if (entering.long && !enter.classList.contains("ready")) scrollTo(0, entering.long * .84);
     });
   }
 }
