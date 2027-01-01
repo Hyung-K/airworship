@@ -626,14 +626,15 @@ footer nav a { padding: 6px 0; }
     ruler.style.cssText = "position: absolute; top: 0; left: 0; width: 100%; height: 100svh; visibility: hidden";
     // 스크롤에 그대로 이어진 시간. 이것을 아는 브라우저는 페이지의 다른 일과 상관없이 스스로 매끄럽게 움직인다.
     const line = window.ScrollTimeline && "rangeStart" in Animation.prototype && new ScrollTimeline({ source: document.documentElement });
-    // isOwn: 장면마다 손수 모습을 넣는가. seen: 지금 보이는 모습이 어느 스크롤 자리의 것인가.
-    let things = [], size = "", isOwn = !line, isWaiting = false, seen = scrollY, before = 0, rolled = 0, isNotch = false, notches = 0;
+    // isOwn: 장면마다 손수 모습을 넣는가. seen: 지금 보이는 모습이 어느 스크롤 자리의 것인가. jump: 방금 휠이 넘기려고 한 만큼.
+    let things = [], size = "", isOwn = !line, isWaiting = false, seen = scrollY, before = 0, rolled = 0, jump = 0, notches = 0;
     const sizes = () => `${ruler.offsetWidth} ${ruler.offsetHeight} ${document.body.offsetHeight}`;
     const draw = now => {
       const y = scrollY, gap = y - seen;
-      // 톱니가 있는 마우스 휠은 화면을 훌쩍훌쩍 넘긴다. 그런 휠이면 움직임을 넘겨받아, 넘어간 자리까지 0.2초쯤에 걸쳐 따라간다.
-      if (isNotch && Math.abs(gap) > 30) notches++;
-      isNotch = false;
+      // 톱니가 있는 마우스 휠은 화면을 훌쩍훌쩍 넘긴다. 윈도우의 브라우저처럼 그 사이를 스스로 이어 주면 그대로 두고,
+      // 한 번에 다 건너뛰면 움직임을 넘겨받아 넘어간 자리까지 0.2초쯤에 걸쳐 따라간다.
+      if (jump && Math.abs(gap) > .8 * jump) notches++;
+      jump = 0;
       isWaiting = isOwn && notches > 1 && Math.abs(gap) > .5 && Math.abs(gap) < 2 * high;
       seen = isWaiting ? seen + gap * (1 - Math.exp(-Math.min(34, now - before) / 90)) : y;
       before = now;
@@ -681,7 +682,7 @@ footer nav a { padding: 6px 0; }
     addEventListener("scroll", () => { if (!isWaiting) { isWaiting = true; requestAnimationFrame(draw); } }, { passive: true });
     // 트랙패드는 장면마다 조금씩 쉬지 않고 알려 온다. 뜸하게, 한 번에 많이 넘기는 것이 톱니 휠이다.
     addEventListener("wheel", e => {
-      if (e.timeStamp - rolled > 35) isNotch = isNotch || Math.abs(e.deltaY) > 30; else if (notches < 2) notches = 0;
+      if (e.timeStamp - rolled > 35) jump = Math.abs(e.deltaY) > 30 ? Math.abs(e.deltaY) : 0; else if (notches < 2) notches = 0;
       rolled = e.timeStamp;
     }, { passive: true });
     // 자판으로 옮겨 다닐 때, 가려진 쪽에 닿으면 그것이 보이는 곳으로 간다.
