@@ -50,7 +50,7 @@ figcaption b { color: var(--ink); }
 .name img { width: 32px; height: 32px; }
 .words { position: relative; z-index: 2; flex: 1; display: grid; place-items: center; padding: 24px 20px; text-align: center; }
 .words h1, .words p { grid-area: 1 / 1; font-size: clamp(33px, 6.1vw, 92px); line-height: 1.38; font-weight: 800; letter-spacing: -.022em; text-shadow: 0 2px 5px rgb(0 0 0 / .45), 0 4px 36px rgb(0 0 0 / .6); }
-.desk { position: relative; z-index: 3; background: rgb(17 19 27 / .93); padding: 16px max(5vw, 20px) 20px; }
+.desk { position: relative; z-index: 3; background: linear-gradient(rgb(17 19 27 / .93), rgb(17 19 27 / .93)); padding: 16px max(5vw, 20px) 20px; }
 .desk .in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 308px); gap: 12px 36px; }
 .desk h2 { font-size: 15px; line-height: 1.5; font-weight: 600; letter-spacing: 0; color: #b6bbce; }
 .desk h2 b { color: #fff; }
@@ -64,6 +64,72 @@ figcaption b { color: var(--ink); }
 .backs button:hover img { box-shadow: 0 0 0 2px rgb(255 255 255 / .55); }
 .backs [aria-pressed="true"] { color: #fff; }
 .backs [aria-pressed="true"] img { box-shadow: 0 0 0 3px #0a84ff; }
+
+/* 스크롤에 맞춰 움직이는 세 자리. 아래의 스크립트가 .moves를 붙이고 자리를 셈해 넣는 동안에만 화면에 붙잡아 둔다.
+   스크립트가 없거나, '동작 줄이기'를 켰거나, 화면이 너무 낮으면 움직이지 않는 모습 그대로 보인다. */
+.moves > .hold { position: sticky; top: 0; height: 100lvh; overflow: hidden; }
+/* 이 바탕색을 아이폰 사파리의 위아래 막대가 따라 쓴다. 그 안을 가득 채우는 것에 어두운 바탕색이 있으면 그쪽을 따라 쓰고
+   흰 글로 넘어간 뒤에도 검게 남으므로, 어두운 바탕은 그림으로 깐다. 갈라지는 자리는 빈 위아래가 앞뒤의 글과 겹치므로 넣지 않는다. */
+.enter.moves > .hold, .moods.moves > .hold { background: var(--paper); }
+
+/* 1. 첫 화면이 앱 창 속의 작은 화면으로 들어간다. */
+.screen { position: absolute; inset: 0; overflow: hidden; background: var(--night) var(--back) center / cover; }
+.inside { display: flex; flex-direction: column; gap: 32px; max-width: 1160px; margin: 0 auto; padding: clamp(64px, 9vw, 128px) 20px 0; }
+.say .lead { max-width: none; }
+.app { position: relative; container-type: inline-size; background: #232222; border-radius: 1.6% / 2.6%; box-shadow: 0 24px 60px rgb(10 14 40 / .24); }
+.app img { width: 100%; border-radius: inherit; }
+.app button, .app i { display: none; }
+
+.enter.moves { height: calc(100lvh + 130svh); }
+.moves .stage { position: absolute; inset: 0 0 auto; min-height: 100svh; z-index: 1; background: none; overflow: visible; }
+.moves .screen { inset: 50lvh auto auto 50%; width: max(100%, 177.78lvh); aspect-ratio: 16 / 9; translate: -50% -50%; transform: var(--screen); --r: calc(2.3% * var(--round, 0)); border-radius: var(--r) var(--r) 0 0 / calc(1.78 * var(--r)) calc(1.78 * var(--r)) 0 0; }
+.moves .words { transform: var(--words); }
+.moves .app { transform: var(--app); transform-origin: 0 0; }
+.moving .screen, .moving .words, .moving .app { will-change: transform; }
+.moves .top, .moves .desk { opacity: var(--desk, 1); }
+/* 휴대폰의 주소 줄이 접히며 드러나는 만큼 아래를 메운다. */
+.moves .desk::after { content: ""; position: absolute; inset: 100% 0 auto; height: calc(100lvh - 100svh); background: inherit; }
+.moves .gone { pointer-events: none; }
+.moves .say { opacity: var(--say); transform: translateY(calc(24px * (1 - var(--say)))); }
+.moves .inside { position: absolute; inset: 0; width: min(1160px, 90vw, (100svh - 218px) * 1.643); max-width: none; gap: clamp(18px, 3.4vh, 32px); justify-content: center; padding: 0; }
+/* 앱 창의 장 여섯과 단추 둘은 첫 화면의 것과 이어져 있다. 자리와 굵기와 빛깔은 앱 창의 그림에서 잰 것이다. */
+.moves .app button { position: absolute; display: block; pointer-events: none; }
+.moves .app.ready button { pointer-events: auto; }
+.cell { width: 16.848%; height: 18.423%; border-radius: .58cqw; overflow: hidden; outline: .1cqw solid #232222; background: #393838; color: #a4a4a4; font-size: .72cqw; line-height: 1.62cqw; font-weight: 700; }
+.cell span { position: absolute; inset: 0 0 1.62cqw; display: grid; place-items: center; background: linear-gradient(rgb(0 0 0 / .1), rgb(0 0 0 / .1)), var(--back) center / cover; color: #fff; font-size: .807cqw; line-height: 1.42; text-shadow: 0 .04cqw .2cqw rgb(0 0 0 / .8); }
+.cell b { position: absolute; left: .58cqw; bottom: 0; }
+.cell b + b { left: auto; right: .58cqw; opacity: 0; }
+.cell::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.cell[aria-pressed="true"] { background: #ff4245; color: #fff; }
+.cell[aria-pressed="true"] b { opacity: 1; }
+.cell[aria-pressed="true"]::after { box-shadow: inset 0 0 0 .2cqw #ff4245; }
+.cell:focus-visible { outline: 3px solid #5b8cff; z-index: 1; }
+.cell:hover:not([aria-pressed="true"])::after { box-shadow: inset 0 0 0 .15cqw rgb(255 255 255 / .55); }
+.step { top: 35.1%; left: 73.5%; width: 4.7%; height: 6.2%; border-radius: .8cqw; }
+.step:hover { background: rgb(255 255 255 / .1); }
+.step + .step { left: 78.64%; }
+/* 다른 배경을 골랐으면 목록의 오로라에서 고른 표시를 지운다. */
+.moves .other i { display: block; position: absolute; left: 82.25%; top: 83.57%; width: 7.84%; height: 7.1%; border-radius: .48cqw; background: url(img/aurora.jpg) center / cover; box-shadow: 0 0 0 .2cqw #232222; }
+
+/* 2. 가사는 가운데에 두고 배경만 바뀐다. */
+.moods { display: none; }
+.moods.moves { display: block; height: calc(100lvh + 280svh); margin: 48px calc(-1 * max(5vw, 20px)) 0; }
+.view { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(var(--night), var(--night)); color: #fff; transform: scale(var(--card, 1)); transform-origin: 50% 0; border-radius: var(--edge, 0); will-change: transform; }
+.view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: var(--on, 1); transform: scale(var(--near, 1)); will-change: transform, opacity; }
+.view::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(rgb(0 0 0 / .16) 60%, rgb(0 0 0 / .5)); }
+.sung { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; text-align: center; white-space: nowrap; font-size: clamp(33px, 6.1vw, 92px); line-height: 1.38; font-weight: 800; letter-spacing: -.022em; text-shadow: 0 2px 5px rgb(0 0 0 / .45), 0 4px 36px rgb(0 0 0 / .6); }
+.days { position: absolute; inset: auto 0 calc(100lvh - 100svh + max(5.5vh, 34px)); z-index: 2; display: flex; justify-content: center; gap: clamp(14px, 3vw, 44px); margin: 0; padding: 0 16px; list-style: none; font-size: clamp(16px, 1.7vw, 24px); font-weight: 650; text-shadow: 0 1px 12px rgb(0 0 0 / .6); }
+.days li { opacity: .5; transition: opacity .25s; white-space: nowrap; }
+.days .now { opacity: 1; }
+
+/* 3. 한 장이 네 화면으로 갈라진다. */
+.split.moves { height: calc(100lvh + 120svh); margin: calc(48px - var(--up, 0px)) calc(-1 * max(5vw, 20px)) calc(-1 * var(--down, 0px)); }
+.split.moves > .hold { display: grid; align-items: center; padding: 0 max(5vw, 20px); }
+.split.moves .four { width: min(1160px, 100%, (100svh - 166px) * 2.13); margin: 0 auto; }
+.split.moves img { position: relative; transform: var(--to); will-change: transform; }
+.split.moves figure:first-child { z-index: 1; }
+.split.moves figure:last-child { z-index: -1; }
+.split.moves figcaption { opacity: var(--told); }
 
 .film video { width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; background: #e9ecf6; margin-top: 40px; box-shadow: 0 24px 60px rgb(10 14 40 / .18); }
 /* 창의 그림은 앱 창과 똑같이 둥글게 깎는다. */
@@ -85,6 +151,7 @@ figcaption b { color: var(--ink); }
 .live video { width: 100%; height: auto; margin-top: clamp(32px, 5vw, 56px); }
 
 .four { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; margin-top: 48px; }
+.four figure { position: relative; }
 .four figure:first-child { grid-column: 1 / -1; }
 .four img { width: 100%; box-shadow: 0 0 0 1px var(--line); }
 
@@ -159,6 +226,10 @@ footer nav a { padding: 6px 0; }
 @media (max-width: 600px) {
   .four { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .four figure:last-child { grid-column: 1 / -1; }
+  .split.moves .four { width: min(100%, (100svh - 216px) / 1.125); gap: 20px 14px; }
+  /* 좁은 화면에서는 창의 왼쪽을 화면 밖으로 내보내고, 나가는 화면이 있는 오른쪽을 크게 보인다. */
+  .moves .inside { width: 90vw; }
+  .moves .app { align-self: end; width: min(190vw, (100svh - 268px) * 1.643); }
   .light dl { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .lead { font-size: 18px; }
   .top { gap: 18px; font-size: 15px; }
@@ -173,9 +244,13 @@ footer nav a { padding: 6px 0; }
 </head>
 <body>
 
-<section class="stage" id="stage" style="--back: url(img/aurora.jpg)">
-  <video class="on" autoplay muted loop playsinline poster="img/aurora.jpg" src="video/aurora.mp4" aria-hidden="true"></video>
-  <video muted loop playsinline preload="none" aria-hidden="true"></video>
+<div class="enter" id="enter" style="--back: url(img/aurora.jpg)">
+<div class="hold">
+<section class="stage" id="stage">
+  <div class="screen" id="screen">
+    <video class="on" autoplay muted loop playsinline poster="img/aurora.jpg" src="video/aurora.mp4" aria-hidden="true"></video>
+    <video muted loop playsinline preload="none" aria-hidden="true"></video>
+  </div>
   <header class="top">
     <span class="name"><img src="img/icon-64.png" alt="">AirWorship</span>
     <a class="film-link" href="#film">소개 영상</a>
@@ -205,6 +280,17 @@ footer nav a { padding: 6px 0; }
     </div>
   </div>
 </section>
+<div class="inside">
+  <div class="say" id="say">
+    <h2>순서도 가사도 배경도 한 창에서</h2>
+    <p class="lead">장을 누르면 바로 화면에 나갑니다. 지금 나가는 화면은 오른쪽 위에서 늘 보입니다.</p>
+  </div>
+  <div class="app" id="app">
+    <img src="img/app.jpg" srcset="img/app.jpg 1600w, img/app-2x.jpg 2760w" sizes="(max-width: 860px) 560px, min(1160px, 90vw)" alt="왼쪽에 예배 순서, 가운데에 여섯 장, 오른쪽에 지금 나가는 화면과 배경 목록이 있는 앱 창" width="2760" height="1680" fetchpriority="low" decoding="async">
+  </div>
+</div>
+</div>
+</div>
 
 <main>
 <section class="band film" id="film">
@@ -219,6 +305,21 @@ footer nav a { padding: 6px 0; }
   <div class="in">
     <h2>배경 고르는 일을 앱이 맡습니다</h2>
     <p class="lead">새로 만든 배경 영상 80가지가 들어 있고, 가지고 계신 영상과 사진도 배경으로 씁니다.</p>
+  </div>
+  <!-- 날마다 앱이 실제로 맨 먼저 권하는 배경이다: 새벽빛, 부활의 아침, 추수 들판, 성탄의 밤 -->
+  <div class="moods" id="moods">
+    <div class="hold">
+      <div class="view" role="img" aria-label="같은 가사 뒤에서 배경이 새벽빛, 부활의 아침, 추수 들판, 성탄의 밤으로 바뀌는 모습">
+        <picture><source media="(max-aspect-ratio: 4/5)" srcset="img/mood-dawn-tall.jpg"><img src="img/mood-dawn.jpg" alt="" width="1920" height="1080" loading="lazy"></picture>
+        <picture><source media="(max-aspect-ratio: 4/5)" srcset="img/mood-easter-tall.jpg"><img src="img/mood-easter.jpg" alt="" width="1920" height="1080" loading="lazy"></picture>
+        <picture><source media="(max-aspect-ratio: 4/5)" srcset="img/mood-harvest-tall.jpg"><img src="img/mood-harvest.jpg" alt="" width="1920" height="1080" loading="lazy"></picture>
+        <picture><source media="(max-aspect-ratio: 4/5)" srcset="img/mood-christmas-tall.jpg"><img src="img/mood-christmas.jpg" alt="" width="1920" height="1080" loading="lazy"></picture>
+        <p class="sung">작은 이 마음 위에<br>주의 평안 내리소서</p>
+        <ul class="days"><li class="now">새벽기도</li><li>부활절</li><li>추수감사절</li><li>성탄절</li></ul>
+      </div>
+    </div>
+  </div>
+  <div class="in">
     <figure class="wide">
       <img class="cut" src="img/title.jpg" alt="새 찬양 쓰기 창에 부활절 찬양 제목을 쓰자 ‘부활의 아침’ 배경이 골라진 모습" width="1560" height="337" loading="lazy">
       <figcaption><b>제목만 쓰면 어울리는 배경이 깔립니다.</b> 성탄 찬양에는 성탄의 밤이, 부활절 찬양에는 부활의 아침이 들어갑니다. 바꾼 배경은 그 곡에 기억됩니다.</figcaption>
@@ -251,12 +352,12 @@ footer nav a { padding: 6px 0; }
   <div class="in">
     <h2>화면마다 다르게, 넘기는 건 한 번에</h2>
     <p class="lead">같은 장을 화면마다 다른 모양으로 내보냅니다. 배경과 글꼴과 색은 화면마다 따로 정합니다.</p>
-    <div class="four">
-      <figure><img src="img/screen-hall.jpg" alt="가로로 긴 전광판에 색 물결 배경과 가사가 나간 모습" width="1280" height="360" loading="lazy"><figcaption><b>본당</b> 프로젝터나 가로로 긴 LED 전광판</figcaption></figure>
+    <div class="split" id="split"><div class="hold"><div class="four">
+      <figure><img src="img/screen-hall.jpg" srcset="img/screen-hall.jpg 1280w, img/screen-hall-2x.jpg 2560w" sizes="(max-width: 600px) 640px, min(1160px, 90vw)" alt="가로로 긴 전광판에 색 물결 배경과 가사가 나간 모습" width="1280" height="360" loading="lazy"><figcaption><b>본당</b> 프로젝터나 가로로 긴 LED 전광판</figcaption></figure>
       <figure><img src="img/screen-air.jpg" alt="카메라 영상 아래쪽에 가사가 자막띠로 얹힌 모습" width="960" height="540" loading="lazy"><figcaption><b>방송</b> 카메라 위에 자막띠</figcaption></figure>
       <figure><img src="img/screen-lobby.jpg" alt="흰 바탕에 검은 가사가 나간 모습" width="960" height="540" loading="lazy"><figcaption><b>로비 TV</b> 흰 바탕에 가사만</figcaption></figure>
       <figure><img src="img/screen-prompter.jpg" alt="지금 가사와 다음 가사, 시계가 보이는 프롬프터" width="960" height="540" loading="lazy"><figcaption><b>무대</b> 다음 가사와 시계, 쪽지</figcaption></figure>
-    </div>
+    </div></div></div>
   </div>
 </section>
 
@@ -355,7 +456,7 @@ footer nav a { padding: 6px 0; }
 
 <script>
 {
-  const stage = document.getElementById("stage"), words = document.getElementById("words");
+  const [enter, stage, words, app, moods, split] = ["enter", "stage", "words", "app", "moods", "split"].map(id => document.getElementById(id));
   const slides = [...document.querySelectorAll("#slides button")], backs = [...document.querySelectorAll("#backs button")];
   const isStill = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let [front, back] = stage.querySelectorAll("video"), number = 0, isSeen = true;
@@ -365,6 +466,7 @@ footer nav a { padding: 6px 0; }
     number = Math.max(0, Math.min(slides.length - 1, n));
     words.innerHTML = slides[number].firstElementChild.innerHTML;
     mark(slides, slides[number]);
+    mark(cells, cells[number]);
   };
   // 새 배경이 위로 떠오르는 동안 앞의 배경은 그대로 둔다. 앱처럼 화면이 한 번도 끊기지 않는다.
   const paint = name => {
@@ -377,8 +479,27 @@ footer nav a { padding: 6px 0; }
     requestAnimationFrame(() => requestAnimationFrame(() => next.classList.add("on")));
     if (!isStill && isSeen) next.play().catch(() => {});
     setTimeout(() => { if (front === next) { old.classList.remove("on"); old.pause(); } }, 700);
-    stage.style.setProperty("--back", `url(img/${name}.jpg)`);
+    enter.style.setProperty("--back", `url(img/${name}.jpg)`);
+    app.classList.toggle("other", name !== "aurora");
   };
+  // 앱 창의 그림에 얹는 단추. 첫 화면의 장과 함께 움직이므로, 창 속에서 눌러도 그 창의 나가는 화면이 바뀐다.
+  const button = (kind, name, act) => {
+    const b = app.appendChild(document.createElement("button"));
+    b.className = kind;
+    b.innerHTML = name;
+    b.addEventListener("click", act);
+    return b;
+  };
+  const cells = slides.map((slide, n) => {
+    const cell = button("cell", `<span>${slide.firstElementChild.innerHTML}</span><b>${n + 1}</b><b aria-hidden="true">송출</b>`, () => go(n));
+    cell.style.left = `${18.696 + 17.85 * (n % 3)}%`;
+    cell.style.top = `${12.62 + 20.09 * Math.floor(n / 3)}%`;
+    return cell;
+  });
+  button("step", "", () => go(number - 1)).ariaLabel = "이전 장";
+  button("step", "", () => go(number + 1)).ariaLabel = "다음 장";
+  app.append(document.createElement("i"));
+  mark(cells, cells[0]);
 
   slides.forEach((b, n) => b.addEventListener("click", () => go(n)));
   backs.forEach(b => b.addEventListener("click", () => {
@@ -407,6 +528,137 @@ footer nav a { padding: 6px 0; }
     hear.textContent = nine.muted ? "북소리 켜고 보기" : "소리 끄기";
     if (!nine.muted) { nine.currentTime = 0; nine.play().catch(() => {}); } else if (isStill) nine.pause();
   });
+
+  // ---- 스크롤에 맞춰 움직이는 세 자리 ----
+  // 자리마다 세로로 긴 칸(.moves)을 두고 그 안의 화면(.hold)을 붙잡아 둔 채, 칸을 지나온 만큼(0…1)으로 그림을 옮긴다.
+  // 바꾸는 것은 위치와 크기와 투명도뿐이어서 화면을 다시 셈하지 않는다.
+  const part = (x, from, to) => Math.max(0, Math.min(1, (x - from) / (to - from)));
+  const soft = x => x * x * (3 - 2 * x);
+  const put = (at, name, value) => at.style.setProperty("--" + name, value);
+  const move = (x, y, k = 1) => `translate(${x}px, ${y}px) scale(${k})`;
+  let high = 0;
+
+  // 1. 첫 화면이 앱 창 속의 작은 화면으로 들어간다.
+  const entering = (() => {
+    const screen = document.getElementById("screen"), box = words.parentElement;
+    let x, y, cx, cy, fx, fy, mx, tx, ty, most, type;
+    return {
+      at: enter,
+      fits(low) {
+        if (low < 520 || stage.offsetHeight > low + 1) return false;
+        // 창이 놓일 자리와, 창의 그림에서 잰 '나가는 화면'의 가운데
+        put(enter, "app", "none");
+        const seat = app.getBoundingClientRect(), hold = app.closest(".hold").getBoundingClientRect();
+        x = seat.left - hold.left; y = seat.top - hold.top;
+        cx = x + seat.width * .86145; cy = y + seat.height * .1929;
+        // 나가는 화면이 첫 화면을 가득 채우려면 창을 몇 배(most)로 키워야 하는지, 그때 움직이지 않는 점(fx, fy)은 어디인지
+        most = screen.offsetWidth / (seat.width * .2536);
+        mx = hold.width / 2;
+        fx = (mx - cx * most) / (1 - most); fy = (high / 2 - cy * most) / (1 - most);
+        // 가사의 처음 자리와, 앱에서 화면 너비에 견준 글자 크기(1920에 92)
+        tx = box.offsetLeft + box.offsetWidth / 2; ty = box.offsetTop + box.offsetHeight / 2;
+        type = screen.offsetWidth * 92 / 1920 / parseFloat(getComputedStyle(words).fontSize);
+        return true;
+      },
+      draw(p) {
+        const e = soft(part(p, .03, .8)), s = most ** (1 - e), k = s / most;
+        const px = fx + (cx - fx) * s, py = fy + (cy - fy) * s;
+        put(enter, "app", move((fx - x) * (1 - s), (fy - y) * (1 - s), s));
+        put(enter, "screen", move(px - mx, py - high / 2, k));
+        put(enter, "round", Math.min(1, e * 12));
+        put(enter, "words", move(px - tx + (tx - mx) * k * (1 - e), py - ty + (ty - high / 2) * k * (1 - e), k * type ** e));
+        put(enter, "desk", 1 - part(p, 0, .1));
+        put(enter, "say", part(p, .64, .86));
+        enter.classList.toggle("moving", e > 0 && e < 1);
+        stage.classList.toggle("gone", p > .1);
+        app.classList.toggle("ready", e === 1);
+      },
+    };
+  })();
+
+  // 2. 가사는 가운데에 두고 배경만 바뀐다. 카드가 화면을 가득 채우며 올라와 멈추면, 배경이 차례로 떠오른다.
+  const changing = (() => {
+    const view = moods.querySelector(".view"), films = [...view.querySelectorAll("img")], days = [...view.querySelectorAll("li")];
+    let small;
+    return {
+      at: moods,
+      fits() {
+        const wide = moods.clientWidth;
+        small = Math.min(1160, wide - 2 * Math.max(.05 * innerWidth, 20)) / wide;
+        return true;
+      },
+      draw(p, top) {
+        const g = soft(part(top, high * .9, 0)), card = small + (1 - small) * g, x = p * (films.length - 1);
+        put(view, "card", card);
+        put(view, "edge", `${16 * (1 - g) / card}px`);
+        films.forEach((film, n) => {
+          if (n) put(film, "on", part(x, n - .68, n - .32));
+          put(film, "near", 1.08 - .08 * part(x, n - .68, n + .68));
+          days[n].classList.toggle("now", n === Math.round(x));
+        });
+      },
+    };
+  })();
+
+  // 3. 한 장이 네 화면으로 갈라진다. 본당 화면이 가운데에 멈추면, 그 뒤에 숨어 있던 셋이 저마다 제자리로 간다.
+  const splitting = (() => {
+    const four = split.querySelector(".four"), [hall, ...rest] = four.querySelectorAll("img");
+    let ways;
+    return {
+      at: split,
+      fits(low) {
+        if (four.offsetHeight > low - 16) return false;
+        // 저마다 화면의 한가운데에서 얼마나 떨어진 곳이 제자리인지, 처음에 얼마나 줄여야 본당 화면 뒤에 숨는지
+        ways = [hall, ...rest].map(i => [i, high / 2 - i.parentElement.offsetTop - i.offsetHeight / 2, i === hall ? 1 : Math.min(.9, .9 * hall.offsetHeight / i.offsetHeight)]);
+        // 본당 화면이 글 바로 아래에 오고 그다음 글이 바짝 따라오게, 붙잡아 둔 화면의 빈 위아래를 앞뒤의 글과 겹친다.
+        put(split, "up", `${(high - hall.offsetHeight) / 2}px`);
+        put(split, "down", `${high - four.offsetTop - four.offsetHeight}px`);
+        return true;
+      },
+      draw(p) {
+        ways.forEach(([i, y, k], n) => {
+          const t = soft(n ? part(p, .02 + .05 * n, .58 + .05 * n) : part(p, .05, .6));
+          put(i, "to", move(0, y * (1 - t), k + (1 - k) * t));
+        });
+        put(split, "told", part(p, .7, .86));
+      },
+    };
+  })();
+
+  if (!isStill && CSS.supports("height", "100svh")) {
+    const scenes = [entering, changing, splitting];
+    // 휴대폰에서 주소 줄이 보일 때의 높이(svh)를 재는 자. 주소 줄이 접혔다 펴져도 달라지지 않아, 그때마다 다시 재지 않는다.
+    const ruler = document.body.appendChild(document.createElement("i"));
+    ruler.style.cssText = "position: absolute; top: 0; left: 0; width: 100%; height: 100svh; visibility: hidden";
+    let waiting = false, last = "";
+    const draw = all => {
+      waiting = false;
+      for (const s of scenes) {
+        if (!s.at.classList.contains("moves")) continue;
+        const { top, height } = s.at.getBoundingClientRect();
+        if (all === true || (top < high && top + height > 0)) s.draw(part(-top, 0, height - high), top);
+      }
+    };
+    const fit = () => {
+      const size = `${ruler.offsetWidth} ${ruler.offsetHeight}`;
+      if (size === last) return;
+      last = size;
+      for (const s of scenes) {
+        s.at.classList.add("moves");
+        high = s.at.firstElementChild.clientHeight;
+        if (!s.fits(ruler.offsetHeight)) s.at.classList.remove("moves");
+      }
+      draw(true);
+    };
+    fit();
+    new ResizeObserver(fit).observe(ruler);
+    addEventListener("scroll", () => { if (!waiting) { waiting = true; requestAnimationFrame(draw); } }, { passive: true });
+    // 자판으로 옮겨 다닐 때, 가려진 쪽에 닿으면 그것이 보이는 곳으로 간다.
+    stage.addEventListener("focusin", () => { if (stage.classList.contains("gone")) scrollTo(0, 0); });
+    app.addEventListener("focusin", () => {
+      if (enter.classList.contains("moves") && !app.classList.contains("ready")) scrollTo(0, (enter.offsetHeight - high) * .84);
+    });
+  }
 }
 </script>
 <!-- 몇 분이 다녀가셨는지 센다. 쿠키는 쓰지 않는다. -->
