@@ -496,8 +496,8 @@ footer nav a { padding: 6px 0; }
     cell.style.top = `${12.62 + 20.09 * Math.floor(n / 3)}%`;
     return cell;
   });
-  button("step", "", () => go(number - 1)).ariaLabel = "이전 장";
-  button("step", "", () => go(number + 1)).ariaLabel = "다음 장";
+  button("step", "", () => go(number - 1)).setAttribute("aria-label", "이전 장");
+  button("step", "", () => go(number + 1)).setAttribute("aria-label", "다음 장");
   app.append(document.createElement("i"));
   mark(cells, cells[0]);
 
@@ -625,7 +625,8 @@ footer nav a { padding: 6px 0; }
     };
   })();
 
-  if (!isStill && CSS.supports("height", "100svh")) {
+  // svh나 cqw를 모르는 오래된 브라우저(사파리 15 등)에서는 움직이지 않는 모습으로 둔다.
+  if (!isStill && CSS.supports("height", "100svh") && CSS.supports("width", "1cqw")) {
     const scenes = [entering, changing, splitting];
     // 휴대폰에서 주소 줄이 보일 때의 높이(svh)를 재는 자. 주소 줄이 접혔다 펴져도 달라지지 않아, 그때마다 다시 재지 않는다.
     const ruler = document.body.appendChild(document.createElement("i"));
